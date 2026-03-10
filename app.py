@@ -2,7 +2,11 @@ import os, base64, json, io, re
 import openai
 import pdfplumber
 import requests as http
-from pdf2image import convert_from_bytes
+try:
+    from pdf2image import convert_from_bytes
+    HAS_PDF2IMAGE = True
+except ImportError:
+    HAS_PDF2IMAGE = False
 from flask import Flask, request, jsonify, send_file, Response
 from datetime import date, timedelta
 from generate_pdf import generar_pdf
@@ -673,18 +677,21 @@ def analitzar_plans():
                 best_pages, page_texts = _best_pdf_pages(raw_bytes, max_pages=4)
                 all_page_texts.extend(page_texts)
 
-                # Convertir les pàgines seleccionades a PNG a 200 DPI
-                all_images = convert_from_bytes(raw_bytes, dpi=200)
-                for page_num in best_pages:
-                    if page_num <= len(all_images):
-                        buf = io.BytesIO()
-                        all_images[page_num - 1].save(buf, format='PNG')
-                        b64 = base64.standard_b64encode(buf.getvalue()).decode('utf-8')
-                        content_images.append({
-                            'type': 'image_url',
-                            'image_url': {'url': f'data:image/png;base64,{b64}',
-                                          'detail': 'high'},
-                        })
+                if HAS_PDF2IMAGE:
+                    # Convertir les pàgines seleccionades a PNG a 200 DPI
+                    all_images = convert_from_bytes(raw_bytes, dpi=200)
+                    for page_num in best_pages:
+                        if page_num <= len(all_images):
+                            buf = io.BytesIO()
+                            all_images[page_num - 1].save(buf, format='PNG')
+                            b64 = base64.standard_b64encode(buf.getvalue()).decode('utf-8')
+                            content_images.append({
+                                'type': 'image_url',
+                                'image_url': {'url': f'data:image/png;base64,{b64}',
+                                              'detail': 'high'},
+                            })
+                # Si pdf2image no està disponible, utilitzem només el text extret
+                # Les imatges PNG/JPG pujades directament sí que passen per Vision
             except Exception as e:
                 # No aturar tot el procés si un PDF falla
                 all_page_texts.append(f'[Error processant PDF: {e}]')
@@ -698,7 +705,7 @@ def analitzar_plans():
                 'image_url': {'url': f'data:{mime};base64,{b64}', 'detail': 'high'},
             })
 
-    if not content_images:
+    if not content_images and not all_page_texts:
         return jsonify({'error': 'Formats acceptats: PDF, PNG, JPG, WEBP.'}), 400
 
     # STEP 5a: construir el missatge — afegir context de text extret si n'hi ha

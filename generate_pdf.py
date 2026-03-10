@@ -24,10 +24,8 @@ from reportlab.pdfbase import pdfmetrics
 from pypdf import PdfReader, PdfWriter
 
 # ── Registre de fonts TT Firs Neue ───────────────────────────────────────────
-_TTF_BASE = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    'TT Firs Neue Light, Regular, Medium for Miguel Carretón Amaro', 'TTF'
-)
+_PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+_TTF_BASE = os.path.join(_PROJECT_ROOT, 'fonts')
 
 _FONT_LIGHT   = 'Helvetica'
 _FONT_REGULAR = 'Helvetica'
@@ -36,9 +34,9 @@ _FONT_BOLD    = 'Helvetica-Bold'
 
 _fonts_loaded = False
 try:
-    pdfmetrics.registerFont(TTFont('TTFirsNeue-Light',   os.path.join(_TTF_BASE, 'TT Firs Neue Light.ttf')))
-    pdfmetrics.registerFont(TTFont('TTFirsNeue-Regular', os.path.join(_TTF_BASE, 'TT Firs Neue Regular.ttf')))
-    pdfmetrics.registerFont(TTFont('TTFirsNeue-Medium',  os.path.join(_TTF_BASE, 'TT Firs Neue Medium.ttf')))
+    pdfmetrics.registerFont(TTFont('TTFirsNeue-Light',   os.path.join(_TTF_BASE, 'TT_Firs_Neue_Light.ttf')))
+    pdfmetrics.registerFont(TTFont('TTFirsNeue-Regular', os.path.join(_TTF_BASE, 'TT_Firs_Neue_Regular.ttf')))
+    pdfmetrics.registerFont(TTFont('TTFirsNeue-Medium',  os.path.join(_TTF_BASE, 'TT_Firs_Neue_Medium.ttf')))
     _FONT_LIGHT   = 'TTFirsNeue-Light'
     _FONT_REGULAR = 'TTFirsNeue-Regular'
     _FONT_MEDIUM  = 'TTFirsNeue-Medium'
@@ -63,10 +61,7 @@ W, H = A4   # 595.27 × 841.89 pts
 ML = 2.25 * cm   # esquerra
 
 # Ruta del logo oficial (PNG retallat sense marges)
-_LOGO_PATH = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    'static', 'logos', 'PAPIK-cropped.png'
-)
+_LOGO_PATH = os.path.join(_PROJECT_ROOT, 'static', 'logos', 'PAPIK-cropped.png')
 MR = 2.25 * cm   # dreta
 MT = 3.80 * cm   # superior (espai per capçalera + logo)
 MB = 2.50 * cm   # inferior
@@ -433,10 +428,7 @@ def generar_pdf(data, result):
       · Pàgines 6–8 de la portada  (proposta de valor del grup)
     Retorna BytesIO del PDF final.
     """
-    cover_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        'CONFIGURACIÓ PRESSUPOST - CAT.pdf'
-    )
+    cover_path = os.path.join(_PROJECT_ROOT, 'cover.pdf')
 
     writer = PdfWriter()
 
